@@ -91,6 +91,7 @@ export class Portal {
       ctx.beginPath();
       ctx.arc(0, -10, this.radius * 0.7 * corePulse, 0, Math.PI * 2);
       ctx.fill();
+    } else {
       // Locked Gate / Runic Red Seal Barrier
       ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
       ctx.strokeStyle = '#ef4444';
