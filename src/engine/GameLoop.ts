@@ -9,6 +9,7 @@ import { DSVisualizer } from '../ui/DSVisualizer';
 import { HUD } from '../ui/HUD';
 import { TouchControls } from '../ui/TouchControls';
 import { MapModal } from '../ui/MapModal';
+import { IntroAnimation } from '../ui/IntroAnimation';
 
 export class GameLoop {
   private canvas: HTMLCanvasElement;
@@ -18,6 +19,7 @@ export class GameLoop {
   private camera: Camera;
   private inputMgr: InputManager;
   private particles: ParticleSystem;
+  private intro: IntroAnimation;
 
   private lastTime = 0;
   private animTimer = 0;
@@ -31,6 +33,7 @@ export class GameLoop {
     this.camera = new Camera(canvas.width, canvas.height);
     this.inputMgr = InputManager.getInstance();
     this.particles = new ParticleSystem();
+    this.intro = new IntroAnimation();
 
     this.loadPlayerData();
     this.setupTouchAndPointerListeners();
@@ -57,10 +60,26 @@ export class GameLoop {
       const clickX = (e.clientX - rect.left) * scaleX;
       const clickY = (e.clientY - rect.top) * scaleY;
 
+      if (this.intro.isActive()) {
+        this.intro.handleClick(clickX, clickY);
+        return;
+      }
+
       if (this.isMapOpen) {
-        MapModal.handleClick(clickX, clickY, this.canvas.width, this.canvas.height, this.dungeonMap, () => {
-          this.isMapOpen = false;
-        });
+        MapModal.handleClick(
+          clickX,
+          clickY,
+          this.canvas.width,
+          this.canvas.height,
+          this.dungeonMap,
+          () => {
+            this.isMapOpen = false;
+          },
+          () => {
+            this.isMapOpen = false;
+            this.intro.open();
+          }
+        );
         return;
       }
 
@@ -80,6 +99,7 @@ export class GameLoop {
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (this.intro.isActive()) return;
       const rect = this.canvas.getBoundingClientRect();
       const scaleX = this.canvas.width / rect.width;
       const scaleY = this.canvas.height / rect.height;
@@ -93,10 +113,17 @@ export class GameLoop {
       this.inputMgr.touchEndJoystick();
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (this.intro.isActive()) {
+        this.intro.handleKeyDown(e.code);
+      }
+    };
+
     this.canvas.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
+    window.addEventListener('keydown', handleKeyDown);
   }
 
   public start(): void {
@@ -116,6 +143,15 @@ export class GameLoop {
   }
 
   private update(dt: number): void {
+    if (this.intro.isActive()) {
+      this.intro.update(dt, () => {
+        this.camera.shake(0.3, 8);
+        this.particles.emit(this.player.x, this.player.y, 40, '#a855f7', 150);
+        this.dungeonMap.activeRoom.setFeedback('⚔️ Welcome, Code Knight! Master the Data Structures to conquer the Dungeon!', true, 4.5);
+      });
+      return;
+    }
+
     this.inputMgr.update();
     const input = this.inputMgr.getState();
 
@@ -469,6 +505,11 @@ export class GameLoop {
   }
 
   private render(): void {
+    if (this.intro.isActive()) {
+      this.intro.render(this.ctx, this.canvas.width, this.canvas.height);
+      return;
+    }
+
     const room = this.dungeonMap.activeRoom;
     const offset = this.camera.getRenderOffset();
 

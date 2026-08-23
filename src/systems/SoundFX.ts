@@ -204,4 +204,27 @@ export class SoundFX {
     osc.start(now);
     osc.stop(now + 0.04);
   }
+
+  public static playGameStart(): void {
+    if (this.muted) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Epic heroic chord progression (C4 -> G4 -> C5 -> E5 -> G5 -> C6)
+    const chord = [261.63, 392.0, 523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      const startTime = now + idx * 0.07;
+      osc.frequency.setValueAtTime(freq * 0.9, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.06);
+      gain.gain.setValueAtTime(0.28, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 0.6);
+    });
+  }
 }

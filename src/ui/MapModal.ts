@@ -35,6 +35,17 @@ export class MapModal {
     ctx.textAlign = 'center';
     ctx.fillText('🗺️ DUNGEON MAP & PROGRESSION', width / 2, modalY + 36);
 
+    // Title / Intro Replay Button (Left)
+    ctx.fillStyle = '#7c3aed';
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(modalX + 14, modalY + 12, 110, 26);
+    ctx.strokeRect(modalX + 14, modalY + 12, 110, 26);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎬 TITLE INTRO', modalX + 69, modalY + 29);
+
     // Close button (X)
     ctx.fillStyle = '#ef4444';
     ctx.fillRect(modalX + modalW - 36, modalY + 12, 24, 24);
@@ -134,12 +145,20 @@ export class MapModal {
     width: number,
     height: number,
     dungeonMap: DungeonMap,
-    onClose: () => void
+    onClose: () => void,
+    onReplayIntro?: () => void
   ): boolean {
     const modalW = Math.min(width - 60, 680);
     const modalH = Math.min(height - 60, 480);
     const modalX = width / 2 - modalW / 2;
     const modalY = height / 2 - modalH / 2;
+
+    // Check Replay Intro Button
+    if (clickX >= modalX + 14 && clickX <= modalX + 124 && clickY >= modalY + 12 && clickY <= modalY + 38) {
+      onClose();
+      if (onReplayIntro) onReplayIntro();
+      return true;
+    }
 
     // Check Close Button
     if (clickX >= modalX + modalW - 36 && clickX <= modalX + modalW - 12 && clickY >= modalY + 12 && clickY <= modalY + 36) {
