@@ -1,5 +1,6 @@
 import { DungeonMap } from '../dungeon/DungeonMap';
 import { SaveManager } from '../storage/SaveManager';
+import { SoundFX } from '../systems/SoundFX';
 
 export class MapModal {
   public static render(
@@ -182,6 +183,11 @@ export class MapModal {
       if (Math.hypot(clickX - pos.x, clickY - pos.y) <= 26) {
         if (saveData.unlockedRooms.includes(roomId)) {
           dungeonMap.switchRoom(roomId);
+          onClose();
+          return true;
+        } else {
+          SoundFX.playError();
+          dungeonMap.activeRoom.setFeedback('🔒 Locked! Complete the previous levels to unlock this chamber.', false, 3.5);
           onClose();
           return true;
         }

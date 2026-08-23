@@ -121,7 +121,7 @@ export class Portal {
       ctx.font = 'bold 11px sans-serif';
       if (this.isLocked) {
         ctx.fillStyle = '#f87171';
-        ctx.fillText(`Requires Level ${this.requiredLevel}`, 0, -56);
+        ctx.fillText(`🔒 Locked (Level ${this.requiredLevel})`, 0, -56);
       } else {
         ctx.fillStyle = '#38bdf8';
         ctx.fillText('⚡ Press [E] / Tap to ENTER', 0, -56);

@@ -202,7 +202,15 @@ export class GameLoop {
             return;
           } else {
             SoundFX.playError();
-            room.setFeedback(`🔒 Locked! Requires Level ${portal.requiredLevel}.`, false);
+            const prevChamberNames: Record<string, string> = {
+              queue: 'Stack Monolith Chamber',
+              linkedlist: 'Queue Energy Conduit',
+              bst: 'Linked List Catacombs',
+              graph: 'BST Runic Sanctuary',
+              boss: 'Graph Portal Web'
+            };
+            const prevName = prevChamberNames[portal.targetRoomId] || 'the previous chamber';
+            room.setFeedback(`🔒 Locked! Complete all missions in ${prevName} to unlock this level!`, false, 4.0);
           }
         }
       }
@@ -482,10 +490,10 @@ export class GameLoop {
         room.stars = 3;
         SaveManager.setRoomStars(room.id, 3);
 
-        // Unlock next rooms
+        // Strict sequential level unlock progression
         const nextRoomMap: Record<string, string[]> = {
-          stack: ['queue', 'linkedlist'],
-          queue: ['bst'],
+          stack: ['queue'],
+          queue: ['linkedlist'],
           linkedlist: ['bst'],
           bst: ['graph'],
           graph: ['boss']
@@ -495,10 +503,24 @@ export class GameLoop {
         unlocks.forEach(r => SaveManager.unlockRoom(r));
         this.dungeonMap.refreshPortalLocks();
 
+        const roomDisplayNames: Record<string, string> = {
+          queue: '⚡ Level 2: QUEUE ENERGY CONDUIT',
+          linkedlist: '🔗 Level 3: LINKED LIST CATACOMBS',
+          bst: '🌳 Level 4: BST RUNIC SANCTUARY',
+          graph: '🌐 Level 5: GRAPH PORTAL WEB',
+          boss: '👑 FINAL LEVEL: THE DATA CORE'
+        };
+
+        const nextName = unlocks[0] ? roomDisplayNames[unlocks[0]] || unlocks[0] : '';
+
         setTimeout(() => {
           SoundFX.playSuccess();
           this.camera.shake(0.4, 8);
-          room.setFeedback(`👑 CHAMBER CLEARED! Golden Reward Chest has appeared!`, true, 5.0);
+          if (nextName) {
+            room.setFeedback(`👑 CHAMBER CLEARED! Unlocked Next Level: ${nextName}!`, true, 6.0);
+          } else {
+            room.setFeedback(`👑 VICTORY! All Data Structure Trials Conquered!`, true, 6.0);
+          }
         }, 1200);
       }
     }

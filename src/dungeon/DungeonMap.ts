@@ -85,10 +85,10 @@ export class DungeonMap {
     hub.portals = [
       new Portal(180, 200, 'stack', 'STACK CHAMBER', '#a855f7', false, 1),
       new Portal(180, 450, 'queue', 'QUEUE CONDUIT', '#06b6d4', !isUnlocked('queue'), 2),
-      new Portal(500, 150, 'linkedlist', 'LINKED LIST CATACOMBS', '#10b981', !isUnlocked('linkedlist'), 2),
-      new Portal(820, 200, 'bst', 'BST RUNIC TREE', '#eab308', !isUnlocked('bst'), 3),
-      new Portal(820, 450, 'graph', 'GRAPH PORTAL WEB', '#ec4899', !isUnlocked('graph'), 3),
-      new Portal(500, 520, 'boss', 'DATA CORE (BOSS)', '#ef4444', !isUnlocked('boss'), 4)
+      new Portal(500, 150, 'linkedlist', 'LINKED LIST CATACOMBS', '#10b981', !isUnlocked('linkedlist'), 3),
+      new Portal(820, 200, 'bst', 'BST RUNIC TREE', '#eab308', !isUnlocked('bst'), 4),
+      new Portal(820, 450, 'graph', 'GRAPH PORTAL WEB', '#ec4899', !isUnlocked('graph'), 5),
+      new Portal(500, 520, 'boss', 'DATA CORE (BOSS)', '#ef4444', !isUnlocked('boss'), 6)
     ];
     this.rooms.set('hub', hub);
 

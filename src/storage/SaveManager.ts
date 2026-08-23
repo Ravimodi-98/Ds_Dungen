@@ -54,6 +54,7 @@ export class SaveManager {
         const raw = window.localStorage.getItem(this.STORAGE_KEY);
         if (raw) {
           this.currentData = { ...DEFAULT_SAVE, ...JSON.parse(raw) };
+          this.sanitizeUnlockedRooms();
           return this.currentData;
         }
       }
@@ -62,6 +63,26 @@ export class SaveManager {
     }
     this.currentData = { ...DEFAULT_SAVE };
     return this.currentData;
+  }
+
+  private static sanitizeUnlockedRooms(): void {
+    const validUnlocked = ['hub', 'stack'];
+    const unlockChain: Record<string, string> = {
+      queue: 'stack',
+      linkedlist: 'queue',
+      bst: 'linkedlist',
+      graph: 'bst',
+      boss: 'graph'
+    };
+
+    const completed = this.currentData.completedRooms || [];
+    for (const [room, req] of Object.entries(unlockChain)) {
+      if (completed.includes(req)) {
+        validUnlocked.push(room);
+      }
+    }
+
+    this.currentData.unlockedRooms = Array.from(new Set(validUnlocked));
   }
 
   public static save(data: Partial<PlayerSaveData>): void {
