@@ -40,12 +40,22 @@ export class MapModal {
     ctx.fillStyle = '#7c3aed';
     ctx.strokeStyle = '#c084fc';
     ctx.lineWidth = 1.5;
-    ctx.fillRect(modalX + 14, modalY + 12, 110, 26);
-    ctx.strokeRect(modalX + 14, modalY + 12, 110, 26);
+    ctx.fillRect(modalX + 14, modalY + 12, 105, 26);
+    ctx.strokeRect(modalX + 14, modalY + 12, 105, 26);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🎬 TITLE INTRO', modalX + 69, modalY + 29);
+    ctx.fillText('🎬 TITLE INTRO', modalX + 66, modalY + 29);
+
+    // Reset Progress Button (Next to Intro)
+    ctx.fillStyle = '#b91c1c';
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(modalX + 125, modalY + 12, 85, 26);
+    ctx.strokeRect(modalX + 125, modalY + 12, 85, 26);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('🔄 RESET', modalX + 167, modalY + 29);
 
     // Close button (X)
     ctx.fillStyle = '#ef4444';
@@ -147,7 +157,8 @@ export class MapModal {
     height: number,
     dungeonMap: DungeonMap,
     onClose: () => void,
-    onReplayIntro?: () => void
+    onReplayIntro?: () => void,
+    onResetProgress?: () => void
   ): boolean {
     const modalW = Math.min(width - 60, 680);
     const modalH = Math.min(height - 60, 480);
@@ -155,9 +166,21 @@ export class MapModal {
     const modalY = height / 2 - modalH / 2;
 
     // Check Replay Intro Button
-    if (clickX >= modalX + 14 && clickX <= modalX + 124 && clickY >= modalY + 12 && clickY <= modalY + 38) {
+    if (clickX >= modalX + 14 && clickX <= modalX + 119 && clickY >= modalY + 12 && clickY <= modalY + 38) {
       onClose();
       if (onReplayIntro) onReplayIntro();
+      return true;
+    }
+
+    // Check Reset Progress Button
+    if (clickX >= modalX + 125 && clickX <= modalX + 210 && clickY >= modalY + 12 && clickY <= modalY + 38) {
+      SaveManager.resetProgress();
+      dungeonMap.refreshPortalLocks();
+      dungeonMap.switchRoom('hub');
+      SoundFX.playPop();
+      dungeonMap.activeRoom.setFeedback('🔄 Game progress reset! Starting fresh from Level 1: Stack Chamber.', true, 4.0);
+      onClose();
+      if (onResetProgress) onResetProgress();
       return true;
     }
 

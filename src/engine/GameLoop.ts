@@ -78,6 +78,10 @@ export class GameLoop {
           () => {
             this.isMapOpen = false;
             this.intro.open();
+          },
+          () => {
+            this.isMapOpen = false;
+            this.loadPlayerData();
           }
         );
         return;

@@ -22,9 +22,11 @@ export class DungeonMap {
   public graphInstance = new Graph<string>();
 
   constructor() {
+    SaveManager.load();
     this.initDataStructures();
     this.createRooms();
     this.activeRoom = this.rooms.get('hub')!;
+    this.refreshPortalLocks();
   }
 
   private initDataStructures(): void {

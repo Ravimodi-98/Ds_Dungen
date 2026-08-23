@@ -45,7 +45,7 @@ const DEFAULT_SAVE: PlayerSaveData = {
 };
 
 export class SaveManager {
-  private static readonly STORAGE_KEY = 'DS_DUNGEON_SAVE_V1';
+  private static readonly STORAGE_KEY = 'DS_DUNGEON_SAVE_V2';
   private static currentData: PlayerSaveData = { ...DEFAULT_SAVE };
 
   public static load(): PlayerSaveData {
@@ -62,6 +62,7 @@ export class SaveManager {
       console.warn('Failed to load save data from localStorage:', e);
     }
     this.currentData = { ...DEFAULT_SAVE };
+    this.sanitizeUnlockedRooms();
     return this.currentData;
   }
 
@@ -138,7 +139,12 @@ export class SaveManager {
   }
 
   public static resetProgress(): void {
-    this.currentData = { ...DEFAULT_SAVE };
+    this.currentData = {
+      ...DEFAULT_SAVE,
+      unlockedRooms: ['hub', 'stack'],
+      completedRooms: [],
+      roomStars: {}
+    };
     this.save({});
   }
 }
