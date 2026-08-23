@@ -10,6 +10,7 @@ import { HUD } from '../ui/HUD';
 import { TouchControls } from '../ui/TouchControls';
 import { MapModal } from '../ui/MapModal';
 import { IntroAnimation } from '../ui/IntroAnimation';
+import { VictoryAnimation } from '../ui/VictoryAnimation';
 
 export class GameLoop {
   private canvas: HTMLCanvasElement;
@@ -20,6 +21,7 @@ export class GameLoop {
   private inputMgr: InputManager;
   private particles: ParticleSystem;
   private intro: IntroAnimation;
+  private victory: VictoryAnimation;
 
   private lastTime = 0;
   private animTimer = 0;
@@ -34,6 +36,7 @@ export class GameLoop {
     this.inputMgr = InputManager.getInstance();
     this.particles = new ParticleSystem();
     this.intro = new IntroAnimation();
+    this.victory = new VictoryAnimation();
 
     this.loadPlayerData();
     this.setupTouchAndPointerListeners();
@@ -59,6 +62,30 @@ export class GameLoop {
       const scaleY = this.canvas.height / rect.height;
       const clickX = (e.clientX - rect.left) * scaleX;
       const clickY = (e.clientY - rect.top) * scaleY;
+
+      if (this.victory.isActive()) {
+        this.victory.handleClick(
+          clickX,
+          clickY,
+          this.canvas.width,
+          this.canvas.height,
+          () => {
+            this.dungeonMap.switchRoom('hub');
+            this.player.x = 500;
+            this.player.y = 350;
+          },
+          () => {
+            SaveManager.resetProgress();
+            this.dungeonMap.refreshPortalLocks();
+            this.dungeonMap.switchRoom('hub');
+            this.player.x = 500;
+            this.player.y = 350;
+            this.loadPlayerData();
+            this.intro.open();
+          }
+        );
+        return;
+      }
 
       if (this.intro.isActive()) {
         this.intro.handleClick(clickX, clickY);
@@ -103,7 +130,7 @@ export class GameLoop {
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (this.intro.isActive()) return;
+      if (this.victory.isActive() || this.intro.isActive()) return;
       const rect = this.canvas.getBoundingClientRect();
       const scaleX = this.canvas.width / rect.width;
       const scaleY = this.canvas.height / rect.height;
@@ -118,6 +145,15 @@ export class GameLoop {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (this.victory.isActive()) {
+        this.victory.handleKeyDown(e.code, () => {
+          this.dungeonMap.switchRoom('hub');
+          this.player.x = 500;
+          this.player.y = 350;
+        });
+        return;
+      }
+
       if (this.intro.isActive()) {
         this.intro.handleKeyDown(e.code);
       }
@@ -147,6 +183,11 @@ export class GameLoop {
   }
 
   private update(dt: number): void {
+    if (this.victory.isActive()) {
+      this.victory.update(dt);
+      return;
+    }
+
     if (this.intro.isActive()) {
       this.intro.update(dt, () => {
         this.camera.shake(0.3, 8);
@@ -524,6 +565,9 @@ export class GameLoop {
             room.setFeedback(`👑 CHAMBER CLEARED! Unlocked Next Level: ${nextName}!`, true, 6.0);
           } else {
             room.setFeedback(`👑 VICTORY! All Data Structure Trials Conquered!`, true, 6.0);
+            setTimeout(() => {
+              this.victory.open();
+            }, 1200);
           }
         }, 1200);
       }
@@ -531,6 +575,11 @@ export class GameLoop {
   }
 
   private render(): void {
+    if (this.victory.isActive()) {
+      this.victory.render(this.ctx, this.player, this.canvas.width, this.canvas.height);
+      return;
+    }
+
     if (this.intro.isActive()) {
       this.intro.render(this.ctx, this.canvas.width, this.canvas.height);
       return;

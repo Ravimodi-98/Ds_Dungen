@@ -227,4 +227,39 @@ export class SoundFX {
       osc.stop(startTime + 0.6);
     });
   }
+
+  public static playGrandVictory(): void {
+    if (this.muted) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Multi-voice brassy fanfare melody: C5 -> E5 -> G5 -> C6 -> high fanfare chords
+    const notes = [
+      { f: 523.25, t: 0.0, d: 0.18 },  // C5
+      { f: 523.25, t: 0.18, d: 0.12 }, // C5
+      { f: 523.25, t: 0.30, d: 0.12 }, // C5
+      { f: 659.25, t: 0.44, d: 0.35 }, // E5
+      { f: 783.99, t: 0.80, d: 0.35 }, // G5
+      { f: 1046.50, t: 1.15, d: 0.85 }, // C6 (long hold)
+      // Harmony notes
+      { f: 659.25, t: 1.15, d: 0.85 }, // E5
+      { f: 1318.51, t: 1.25, d: 0.75 }, // E6
+      { f: 1567.98, t: 1.35, d: 0.65 }  // G6
+    ];
+
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const st = now + n.t;
+      osc.frequency.setValueAtTime(n.f, st);
+      gain.gain.setValueAtTime(0.3, st);
+      gain.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(st);
+      osc.stop(st + n.d);
+    });
+  }
 }
