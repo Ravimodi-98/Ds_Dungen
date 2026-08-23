@@ -45,7 +45,7 @@ const DEFAULT_SAVE: PlayerSaveData = {
 };
 
 export class SaveManager {
-  private static readonly STORAGE_KEY = 'DS_DUNGEON_SAVE_V2';
+  private static readonly STORAGE_KEY = 'DS_DUNGEON_SAVE_V3';
   private static currentData: PlayerSaveData = { ...DEFAULT_SAVE };
 
   public static load(): PlayerSaveData {

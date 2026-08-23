@@ -85,19 +85,19 @@ export class DungeonMap {
 
     // Portals arranged around the Hub
     hub.portals = [
-      new Portal(180, 200, 'stack', 'STACK CHAMBER', '#a855f7', false, 1),
-      new Portal(180, 450, 'queue', 'QUEUE CONDUIT', '#06b6d4', !isUnlocked('queue'), 2),
-      new Portal(500, 150, 'linkedlist', 'LINKED LIST CATACOMBS', '#10b981', !isUnlocked('linkedlist'), 3),
-      new Portal(820, 200, 'bst', 'BST RUNIC TREE', '#eab308', !isUnlocked('bst'), 4),
-      new Portal(820, 450, 'graph', 'GRAPH PORTAL WEB', '#ec4899', !isUnlocked('graph'), 5),
-      new Portal(500, 520, 'boss', 'DATA CORE (BOSS)', '#ef4444', !isUnlocked('boss'), 6)
+      new Portal(180, 200, 'stack', 'LEVEL 1: STACK', '#a855f7', false, 1),
+      new Portal(180, 450, 'queue', 'LEVEL 2: QUEUE', '#06b6d4', !isUnlocked('queue'), 2),
+      new Portal(500, 150, 'linkedlist', 'LEVEL 3: LINKED LIST', '#10b981', !isUnlocked('linkedlist'), 3),
+      new Portal(820, 200, 'bst', 'LEVEL 4: BST TREE', '#eab308', !isUnlocked('bst'), 4),
+      new Portal(820, 450, 'graph', 'LEVEL 5: GRAPH WEB', '#ec4899', !isUnlocked('graph'), 5),
+      new Portal(500, 520, 'boss', 'LEVEL 6: BOSS CORE', '#ef4444', !isUnlocked('boss'), 6)
     ];
     this.rooms.set('hub', hub);
 
     // ==========================================
-    // 2. STACK CHAMBER (LIFO)
+    // 2. LEVEL 1: STACK CHAMBER (LIFO)
     // ==========================================
-    const stackRoom = new Room('stack', 'STACK MONOLITH CHAMBER', 'stack', '#a855f7');
+    const stackRoom = new Room('stack', 'LEVEL 1: STACK MONOLITH', 'stack', '#a855f7');
     stackRoom.description = 'LIFO: Last In, First Out. Elements pushed last are popped first.';
     stackRoom.torches = [{ x: 120, y: 120 }, { x: 880, y: 120 }, { x: 500, y: 100 }];
     stackRoom.portals = [new Portal(120, 520, 'hub', 'RETURN TO HUB', '#a855f7')];
@@ -111,9 +111,9 @@ export class DungeonMap {
     this.rooms.set('stack', stackRoom);
 
     // ==========================================
-    // 3. QUEUE CONDUIT (FIFO)
+    // 3. LEVEL 2: QUEUE CONDUIT (FIFO)
     // ==========================================
-    const queueRoom = new Room('queue', 'QUEUE ENERGY CONDUIT', 'queue', '#06b6d4');
+    const queueRoom = new Room('queue', 'LEVEL 2: QUEUE ENERGY CONDUIT', 'queue', '#06b6d4');
     queueRoom.description = 'FIFO: First In, First Out. Elements are serviced in the exact order of arrival.';
     queueRoom.torches = [{ x: 120, y: 120 }, { x: 880, y: 120 }, { x: 500, y: 100 }];
     queueRoom.portals = [new Portal(120, 520, 'hub', 'RETURN TO HUB', '#06b6d4')];
@@ -127,9 +127,9 @@ export class DungeonMap {
     this.rooms.set('queue', queueRoom);
 
     // ==========================================
-    // 4. LINKED LIST CATACOMBS
+    // 4. LEVEL 3: LINKED LIST CATACOMBS
     // ==========================================
-    const llRoom = new Room('linkedlist', 'LINKED LIST CATACOMBS', 'linkedlist', '#10b981');
+    const llRoom = new Room('linkedlist', 'LEVEL 3: LINKED LIST CATACOMBS', 'linkedlist', '#10b981');
     llRoom.description = 'Connected Node Pointers: Dynamically chain, splice, search, and traverse nodes.';
     llRoom.torches = [{ x: 120, y: 120 }, { x: 880, y: 120 }, { x: 500, y: 100 }];
     llRoom.portals = [new Portal(120, 520, 'hub', 'RETURN TO HUB', '#10b981')];
@@ -144,9 +144,9 @@ export class DungeonMap {
     this.rooms.set('linkedlist', llRoom);
 
     // ==========================================
-    // 5. BST SANCTUARY (Binary Search Tree)
+    // 5. LEVEL 4: BST SANCTUARY (Binary Search Tree)
     // ==========================================
-    const bstRoom = new Room('bst', 'BST RUNIC SANCTUARY', 'bst', '#eab308');
+    const bstRoom = new Room('bst', 'LEVEL 4: BST RUNIC SANCTUARY', 'bst', '#eab308');
     bstRoom.description = 'LEFT < ROOT < RIGHT. Master hierarchical branching and tree traversals.';
     bstRoom.torches = [{ x: 120, y: 120 }, { x: 880, y: 120 }, { x: 500, y: 100 }];
     bstRoom.portals = [new Portal(120, 520, 'hub', 'RETURN TO HUB', '#eab308')];
@@ -160,9 +160,9 @@ export class DungeonMap {
     this.rooms.set('bst', bstRoom);
 
     // ==========================================
-    // 6. GRAPH CATACOMBS (Web & Algorithms)
+    // 6. LEVEL 5: GRAPH CATACOMBS (Web & Algorithms)
     // ==========================================
-    const graphRoom = new Room('graph', 'GRAPH PORTAL CATACOMBS', 'graph', '#ec4899');
+    const graphRoom = new Room('graph', 'LEVEL 5: GRAPH PORTAL WEB', 'graph', '#ec4899');
     graphRoom.description = 'Vertices & Edges: Traverse networks using Breadth-First & Depth-First Search.';
     graphRoom.torches = [{ x: 120, y: 120 }, { x: 880, y: 120 }, { x: 500, y: 100 }];
     graphRoom.portals = [new Portal(120, 520, 'hub', 'RETURN TO HUB', '#ec4899')];
@@ -176,9 +176,9 @@ export class DungeonMap {
     this.rooms.set('graph', graphRoom);
 
     // ==========================================
-    // 7. BOSS ROOM (THE DATA CORE)
+    // 7. LEVEL 6: BOSS ROOM (THE DATA CORE)
     // ==========================================
-    const bossRoom = new Room('boss', 'THE DATA CORE — FINAL TRIAL', 'boss', '#ef4444');
+    const bossRoom = new Room('boss', 'LEVEL 6: THE DATA CORE (FINAL TRIAL)', 'boss', '#ef4444');
     bossRoom.description = 'The ultimate trial uniting all Data Structures to restore the Core Matrix!';
     bossRoom.torches = [
       { x: 150, y: 150 },

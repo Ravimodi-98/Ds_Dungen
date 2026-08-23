@@ -130,7 +130,17 @@ export class MapModal {
       // Room Name
       ctx.font = 'bold 10px sans-serif';
       ctx.fillStyle = isUnlocked ? '#ffffff' : '#64748b';
-      ctx.fillText(room.name.split(' ')[0], pos.x, pos.y + 36);
+      const levelLabels: Record<string, string> = {
+        hub: 'NEXUS HUB',
+        stack: 'LV.1 STACK',
+        queue: 'LV.2 QUEUE',
+        linkedlist: 'LV.3 LIST',
+        bst: 'LV.4 BST',
+        graph: 'LV.5 GRAPH',
+        boss: 'LV.6 BOSS'
+      };
+      const label = levelLabels[room.id] || room.name;
+      ctx.fillText(label, pos.x, pos.y + 36);
 
       // Star Ratings (★★★)
       if (isCompleted) {
