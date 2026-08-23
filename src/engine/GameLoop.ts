@@ -205,10 +205,10 @@ export class GameLoop {
     const nearAltar = room.altars.find((a: any) => a.isNear(this.player.x, this.player.y));
 
     // General triggers
-    const triggerPush = input.actionPush || (input.interact && nearAltar && (nearAltar.operation === 'PUSH' || nearAltar.operation === 'ENQUEUE' || nearAltar.operation === 'LL_INSERT_HEAD' || nearAltar.operation === 'BST_INSERT'));
-    const triggerPop = input.actionPop || (input.interact && nearAltar && (nearAltar.operation === 'POP' || nearAltar.operation === 'DEQUEUE' || nearAltar.operation === 'LL_INSERT_TAIL' || nearAltar.operation === 'GRAPH_DFS'));
-    const triggerPeek = input.actionPeek || (input.interact && nearAltar && (nearAltar.operation === 'PEEK' || nearAltar.operation === 'FRONT' || nearAltar.operation === 'LL_SEARCH' || nearAltar.operation === 'BST_SEARCH' || nearAltar.operation === 'BST_INORDER' || nearAltar.operation === 'GRAPH_SHORTEST_PATH'));
-    const triggerCustom1 = input.actionCustom1 || (input.interact && nearAltar && (nearAltar.operation === 'LL_DELETE_HEAD' || nearAltar.operation === 'GRAPH_BFS'));
+    const triggerPush = input.actionPush || (input.interact && nearAltar && (nearAltar.operation === 'PUSH' || nearAltar.operation === 'ENQUEUE' || nearAltar.operation === 'LL_INSERT_HEAD' || nearAltar.operation === 'BST_INSERT' || nearAltar.operation === 'GRAPH_BFS'));
+    const triggerPop = input.actionPop || (input.interact && nearAltar && (nearAltar.operation === 'POP' || nearAltar.operation === 'DEQUEUE' || nearAltar.operation === 'LL_INSERT_TAIL' || nearAltar.operation === 'BST_SEARCH' || nearAltar.operation === 'GRAPH_DFS'));
+    const triggerPeek = input.actionPeek || (input.interact && nearAltar && (nearAltar.operation === 'PEEK' || nearAltar.operation === 'FRONT' || nearAltar.operation === 'LL_SEARCH' || nearAltar.operation === 'BST_INORDER' || (room.type === 'boss' && nearAltar.operation === 'BST_SEARCH') || nearAltar.operation === 'GRAPH_SHORTEST_PATH'));
+    const triggerCustom1 = input.actionCustom1 || (input.interact && nearAltar && (nearAltar.operation === 'LL_DELETE_HEAD' || (room.type === 'boss' && nearAltar.operation === 'GRAPH_BFS')));
 
     // If standing near an altar and pressing [E], also directly check that altar's operation
     const isInteractingWithAltar = (op: string) => {
@@ -353,7 +353,7 @@ export class GameLoop {
         SoundFX.playPush();
         this.particles.emit(500, 250, 20, '#eab308', 100);
         this.validateOperation('BST_INSERT', key, room);
-      } else if (triggerPop || triggerPeek || triggerCustom1 || isInteractingWithAltar('BST_SEARCH')) {
+      } else if (triggerPop || (room.type === 'boss' && triggerPeek) || isInteractingWithAltar('BST_SEARCH')) {
         input.actionPop = false;
         input.actionPeek = false;
         input.actionCustom1 = false;
