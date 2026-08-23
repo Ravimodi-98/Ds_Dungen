@@ -91,19 +91,31 @@ export class Portal {
       ctx.beginPath();
       ctx.arc(0, -10, this.radius * 0.7 * corePulse, 0, Math.PI * 2);
       ctx.fill();
-    } else {
-      // Locked Gate / Runic Barrier
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+      // Locked Gate / Runic Red Seal Barrier
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
       ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 10;
       ctx.beginPath();
-      ctx.arc(0, -10, this.radius * 0.65, 0, Math.PI * 2);
+      ctx.arc(0, -10, this.radius * 0.75, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      // Lock Icon
+      // Dark seal cross bars
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-18, -28);
+      ctx.lineTo(18, 8);
+      ctx.moveTo(18, -28);
+      ctx.lineTo(-18, 8);
+      ctx.stroke();
+
+      // Pulsing Lock Icon
       ctx.fillStyle = '#ef4444';
-      ctx.font = 'bold 18px sans-serif';
+      ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('🔒', 0, -10);
@@ -115,16 +127,16 @@ export class Portal {
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = this.isLocked ? '#94a3b8' : '#ffffff';
-    ctx.fillText(this.label, 0, -42);
+    ctx.fillText(this.label, 0, -44);
 
     if (isPlayerNear) {
       ctx.font = 'bold 11px sans-serif';
       if (this.isLocked) {
         ctx.fillStyle = '#f87171';
-        ctx.fillText(`🔒 Locked (Level ${this.requiredLevel})`, 0, -56);
+        ctx.fillText(`⛔ Complete Level ${this.requiredLevel - 1} to Unlock`, 0, -58);
       } else {
         ctx.fillStyle = '#38bdf8';
-        ctx.fillText('⚡ Press [E] / Tap to ENTER', 0, -56);
+        ctx.fillText('⚡ Press [E] / Tap to ENTER', 0, -58);
       }
     }
 

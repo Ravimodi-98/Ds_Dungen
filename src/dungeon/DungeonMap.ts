@@ -223,7 +223,22 @@ export class DungeonMap {
     const hub = this.rooms.get('hub');
     if (hub) {
       hub.portals.forEach(p => {
-        p.isLocked = !isUnlocked(p.targetRoomId);
+        const unlocked = isUnlocked(p.targetRoomId);
+        p.isLocked = !unlocked;
+
+        if (p.targetRoomId === 'stack') {
+          p.label = '🟢 LV.1: STACK [OPEN]';
+        } else if (p.targetRoomId === 'queue') {
+          p.label = unlocked ? '🟢 LV.2: QUEUE [OPEN]' : '🔒 LV.2: QUEUE [LOCKED]';
+        } else if (p.targetRoomId === 'linkedlist') {
+          p.label = unlocked ? '🟢 LV.3: LINKED LIST [OPEN]' : '🔒 LV.3: LIST [LOCKED]';
+        } else if (p.targetRoomId === 'bst') {
+          p.label = unlocked ? '🟢 LV.4: BST TREE [OPEN]' : '🔒 LV.4: BST [LOCKED]';
+        } else if (p.targetRoomId === 'graph') {
+          p.label = unlocked ? '🟢 LV.5: GRAPH NET [OPEN]' : '🔒 LV.5: GRAPH [LOCKED]';
+        } else if (p.targetRoomId === 'boss') {
+          p.label = unlocked ? '🟢 LV.6: BOSS CORE [OPEN]' : '🔒 LV.6: BOSS [LOCKED]';
+        }
       });
     }
   }

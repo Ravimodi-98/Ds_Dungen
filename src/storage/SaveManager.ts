@@ -45,12 +45,18 @@ const DEFAULT_SAVE: PlayerSaveData = {
 };
 
 export class SaveManager {
-  private static readonly STORAGE_KEY = 'DS_DUNGEON_SAVE_V3';
+  private static readonly STORAGE_KEY = 'DS_DUNGEON_SAVE_V5';
   private static currentData: PlayerSaveData = { ...DEFAULT_SAVE };
 
   public static load(): PlayerSaveData {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
+        // Clear any old obsolete test keys
+        window.localStorage.removeItem('DS_DUNGEON_SAVE_V1');
+        window.localStorage.removeItem('DS_DUNGEON_SAVE_V2');
+        window.localStorage.removeItem('DS_DUNGEON_SAVE_V3');
+        window.localStorage.removeItem('DS_DUNGEON_SAVE_V4');
+
         const raw = window.localStorage.getItem(this.STORAGE_KEY);
         if (raw) {
           this.currentData = { ...DEFAULT_SAVE, ...JSON.parse(raw) };
@@ -67,20 +73,28 @@ export class SaveManager {
   }
 
   private static sanitizeUnlockedRooms(): void {
-    const validUnlocked = ['hub', 'stack'];
-    const unlockChain: Record<string, string> = {
-      queue: 'stack',
-      linkedlist: 'queue',
-      bst: 'linkedlist',
-      graph: 'bst',
-      boss: 'graph'
-    };
-
     const completed = this.currentData.completedRooms || [];
-    for (const [room, req] of Object.entries(unlockChain)) {
-      if (completed.includes(req)) {
-        validUnlocked.push(room);
-      }
+    const validUnlocked = ['hub', 'stack'];
+
+    // Level 1: stack -> when completed, unlocks Level 2: queue
+    if (completed.includes('stack')) {
+      validUnlocked.push('queue');
+    }
+    // Level 2: queue -> when completed, unlocks Level 3: linkedlist
+    if (completed.includes('stack') && completed.includes('queue')) {
+      validUnlocked.push('linkedlist');
+    }
+    // Level 3: linkedlist -> when completed, unlocks Level 4: bst
+    if (completed.includes('stack') && completed.includes('queue') && completed.includes('linkedlist')) {
+      validUnlocked.push('bst');
+    }
+    // Level 4: bst -> when completed, unlocks Level 5: graph
+    if (completed.includes('stack') && completed.includes('queue') && completed.includes('linkedlist') && completed.includes('bst')) {
+      validUnlocked.push('graph');
+    }
+    // Level 5: graph -> when completed, unlocks Level 6: boss
+    if (completed.includes('stack') && completed.includes('queue') && completed.includes('linkedlist') && completed.includes('bst') && completed.includes('graph')) {
+      validUnlocked.push('boss');
     }
 
     this.currentData.unlockedRooms = Array.from(new Set(validUnlocked));
