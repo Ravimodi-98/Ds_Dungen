@@ -91,47 +91,47 @@ export class HUD {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(SoundFX.isMuted() ? '🔇 MUTED' : '🔊 SFX', width - 45, 30);
 
-    // 6. Mission Card / Objective Box (Bottom/Center overlay)
+    // 6. Mission Card / Objective Box (Top-Left under top bar to avoid D-Pad collision)
     const mission = activeRoom.getCurrentMission();
     if (mission && activeRoom.type !== 'hub') {
-      const panelW = 420;
-      const panelH = 76;
-      const panelX = 16;
-      const panelY = height - 90;
+      const panelW = Math.min(380, width - 32);
+      const panelH = 68;
+      const panelX = 14;
+      const panelY = 58;
 
       ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
       ctx.strokeStyle = '#ffd700';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.fillRect(panelX, panelY, panelW, panelH);
       ctx.strokeRect(panelX, panelY, panelW, panelH);
 
       // Mission header & step
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 11px sans-serif';
       ctx.fillStyle = '#fde047';
       ctx.textAlign = 'left';
       ctx.fillText(
         `📜 MISSION ${activeRoom.currentMissionIndex + 1}/${activeRoom.missions.length}: ${mission.title}`,
-        panelX + 12,
-        panelY + 20
+        panelX + 10,
+        panelY + 18
       );
 
       // Instruction
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(mission.instruction, panelX + 12, panelY + 42);
+      ctx.fillText(mission.instruction, panelX + 10, panelY + 38);
 
       // Hint
-      ctx.font = 'italic 11px sans-serif';
+      ctx.font = 'italic 10px sans-serif';
       ctx.fillStyle = '#94a3b8';
-      ctx.fillText(`💡 ${mission.hint}`, panelX + 12, panelY + 62);
+      ctx.fillText(`💡 ${mission.hint}`, panelX + 10, panelY + 56);
     }
 
     // 7. Feedback Notification Banner (Top Center)
     if (activeRoom.feedbackTimer > 0 && activeRoom.feedbackMessage) {
-      const bannerW = 480;
-      const bannerH = 40;
+      const bannerW = Math.min(width - 32, 460);
+      const bannerH = 38;
       const bannerX = width / 2 - bannerW / 2;
-      const bannerY = 62;
+      const bannerY = mission && activeRoom.type !== 'hub' ? 134 : 60;
 
       ctx.fillStyle = activeRoom.feedbackSuccess ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)';
       ctx.strokeStyle = '#ffffff';
@@ -142,10 +142,10 @@ export class HUD {
       ctx.strokeRect(bannerX, bannerY, bannerW, bannerH);
       ctx.shadowBlur = 0;
 
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
-      ctx.fillText(activeRoom.feedbackMessage, width / 2, bannerY + 25);
+      ctx.fillText(activeRoom.feedbackMessage, width / 2, bannerY + 24);
     }
 
     ctx.restore();

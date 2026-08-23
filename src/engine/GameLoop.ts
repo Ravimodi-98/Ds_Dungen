@@ -55,13 +55,46 @@ export class GameLoop {
     this.dungeonMap.refreshPortalLocks();
   }
 
+  private getCanvasCoordinates(e: PointerEvent | MouseEvent): { x: number; y: number } {
+    const rect = this.canvas.getBoundingClientRect();
+    const cw = this.canvas.width;
+    const ch = this.canvas.height;
+    const rw = rect.width;
+    const rh = rect.height;
+
+    if (rw === 0 || rh === 0) return { x: 0, y: 0 };
+
+    const canvasAspect = cw / ch;
+    const elemAspect = rw / rh;
+
+    let displayedWidth = rw;
+    let displayedHeight = rh;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (elemAspect > canvasAspect) {
+      // Element is wider than canvas -> black bars on left/right
+      displayedHeight = rh;
+      displayedWidth = rh * canvasAspect;
+      offsetX = (rw - displayedWidth) / 2;
+    } else {
+      // Element is taller than canvas -> black bars on top/bottom
+      displayedWidth = rw;
+      displayedHeight = rw / canvasAspect;
+      offsetY = (rh - displayedHeight) / 2;
+    }
+
+    const x = (e.clientX - rect.left - offsetX) * (cw / displayedWidth);
+    const y = (e.clientY - rect.top - offsetY) * (ch / displayedHeight);
+
+    return { x, y };
+  }
+
   private setupTouchAndPointerListeners(): void {
     const handlePointerDown = (e: PointerEvent) => {
-      const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.canvas.width / rect.width;
-      const scaleY = this.canvas.height / rect.height;
-      const clickX = (e.clientX - rect.left) * scaleX;
-      const clickY = (e.clientY - rect.top) * scaleY;
+      const coords = this.getCanvasCoordinates(e);
+      const clickX = coords.x;
+      const clickY = coords.y;
 
       if (this.victory.isActive()) {
         this.victory.handleClick(
@@ -117,9 +150,11 @@ export class GameLoop {
       TouchControls.handleTouchStart(
         clickX,
         clickY,
+        e.pointerId,
         this.canvas.width,
         this.canvas.height,
         this.inputMgr,
+        this.dungeonMap.activeRoom,
         () => {
           this.isMapOpen = !this.isMapOpen;
         },
@@ -131,17 +166,12 @@ export class GameLoop {
 
     const handlePointerMove = (e: PointerEvent) => {
       if (this.victory.isActive() || this.intro.isActive()) return;
-      const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.canvas.width / rect.width;
-      const scaleY = this.canvas.height / rect.height;
-      const x = (e.clientX - rect.left) * scaleX;
-      const y = (e.clientY - rect.top) * scaleY;
-
-      this.inputMgr.touchMoveJoystick(x, y);
+      const coords = this.getCanvasCoordinates(e);
+      TouchControls.handleTouchMove(coords.x, coords.y, e.pointerId, this.canvas.height, this.inputMgr);
     };
 
-    const handlePointerUp = () => {
-      this.inputMgr.touchEndJoystick();
+    const handlePointerUp = (e: PointerEvent) => {
+      TouchControls.handleTouchEnd(e.pointerId, this.inputMgr);
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -197,7 +227,7 @@ export class GameLoop {
       return;
     }
 
-    this.inputMgr.update();
+    this.inputMgr.update(dt);
     const input = this.inputMgr.getState();
 
     if (input.toggleMap) {
@@ -247,15 +277,19 @@ export class GameLoop {
             return;
           } else {
             SoundFX.playError();
-            const prevChamberNames: Record<string, string> = {
-              queue: 'Stack Monolith Chamber',
-              linkedlist: 'Queue Energy Conduit',
-              bst: 'Linked List Catacombs',
-              graph: 'BST Runic Sanctuary',
-              boss: 'Graph Portal Web'
-            };
-            const prevName = prevChamberNames[portal.targetRoomId] || 'the previous chamber';
-            room.setFeedback(`🔒 Locked! Complete all missions in ${prevName} to unlock this level!`, false, 4.0);
+            if (portal.targetRoomId === 'hub') {
+              room.setFeedback('🔒 Return Portal Locked! Complete all missions in this level to return to the Main Menu / Hub!', false, 4.0);
+            } else {
+              const prevChamberNames: Record<string, string> = {
+                queue: 'Stack Monolith Chamber',
+                linkedlist: 'Queue Energy Conduit',
+                bst: 'Linked List Catacombs',
+                graph: 'BST Runic Sanctuary',
+                boss: 'Graph Portal Web'
+              };
+              const prevName = prevChamberNames[portal.targetRoomId] || 'the previous chamber';
+              room.setFeedback(`🔒 Locked! Complete all missions in ${prevName} to unlock this level!`, false, 4.0);
+            }
           }
         }
       }
@@ -548,6 +582,17 @@ export class GameLoop {
         unlocks.forEach(r => SaveManager.unlockRoom(r));
         this.dungeonMap.refreshPortalLocks();
 
+        // Trigger Return to Hub Portal unlock animation & particle fanfare
+        const returnPortal = room.portals.find((p: any) => p.targetRoomId === 'hub');
+        if (returnPortal) {
+          returnPortal.triggerUnlockAnimation();
+          this.particles.emit(returnPortal.x, returnPortal.y, 50, '#ffd700', 160, 5, 1.2);
+          this.particles.emit(returnPortal.x, returnPortal.y, 40, '#00f2fe', 130, 4, 1.0);
+          this.particles.emit(returnPortal.x, returnPortal.y, 30, '#10b981', 110, 4, 0.8);
+          this.camera.shake(0.45, 9);
+          SoundFX.playPortalUnlock();
+        }
+
         const roomDisplayNames: Record<string, string> = {
           queue: '⚡ Level 2: QUEUE ENERGY CONDUIT',
           linkedlist: '🔗 Level 3: LINKED LIST CATACOMBS',
@@ -560,9 +605,9 @@ export class GameLoop {
 
         setTimeout(() => {
           SoundFX.playSuccess();
-          this.camera.shake(0.4, 8);
+          this.camera.shake(0.35, 7);
           if (nextName) {
-            room.setFeedback(`👑 CHAMBER CLEARED! Unlocked Next Level: ${nextName}!`, true, 6.0);
+            room.setFeedback(`👑 CHAMBER CLEARED! Unlocked ${nextName} & Return to Hub Portal!`, true, 6.0);
           } else {
             room.setFeedback(`👑 VICTORY! All Data Structure Trials Conquered!`, true, 6.0);
             setTimeout(() => {
@@ -636,7 +681,7 @@ export class GameLoop {
     // 8. Render Top HUD Bar & Mission Panel
     HUD.render(this.ctx, this.player, room, this.canvas.width, this.canvas.height);
 
-    // 9. Render On-Screen Touch Controls (Joystick & Action Buttons)
+    // 9. Render On-Screen Touch Controls (Directional Arrow & Action Buttons)
     TouchControls.render(this.ctx, this.inputMgr, room, this.canvas.width, this.canvas.height);
 
     // 10. Render Map Modal (if open)

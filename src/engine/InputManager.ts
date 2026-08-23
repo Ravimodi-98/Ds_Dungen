@@ -11,6 +11,13 @@ export interface InputState {
   pause: boolean;
 }
 
+export interface DirectionState {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
 export class InputManager {
   private static instance: InputManager;
   private state: InputState = {
@@ -28,11 +35,13 @@ export class InputManager {
 
   private keysDown: Set<string> = new Set();
 
-  // Virtual Joystick state for mobile
-  private joystickActive = false;
-  private joystickStart = { x: 0, y: 0 };
-  private joystickCurrent = { x: 0, y: 0 };
-  private readonly maxJoystickRadius = 50;
+  // Touch Direction (Arrow Buttons / D-Pad)
+  private directionPointers: Map<number, DirectionState> = new Map();
+  private touchDirection: DirectionState = { up: false, down: false, left: false, right: false };
+  private tapStepTimers: Record<keyof DirectionState, number> = { up: 0, down: 0, left: 0, right: 0 };
+
+  // Active pressed visual state for action buttons
+  private pressedActions: Set<string> = new Set();
 
   private constructor() {
     this.setupKeyboardListeners();
@@ -73,33 +82,59 @@ export class InputManager {
     });
   }
 
-  public update(): void {
+  public update(dt: number = 0.016): void {
     let x = 0;
     let y = 0;
 
-    // Keyboard movement
-    if (this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp')) y -= 1;
-    if (this.keysDown.has('KeyS') || this.keysDown.has('ArrowDown')) y += 1;
-    if (this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft')) x -= 1;
-    if (this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight')) x += 1;
+    // Decay tap step impulse timers
+    let pulseUp = false;
+    let pulseDown = false;
+    let pulseLeft = false;
+    let pulseRight = false;
 
-    // Normalize diagonal keyboard movement
+    if (this.tapStepTimers.up > 0) {
+      this.tapStepTimers.up -= dt;
+      pulseUp = true;
+    }
+    if (this.tapStepTimers.down > 0) {
+      this.tapStepTimers.down -= dt;
+      pulseDown = true;
+    }
+    if (this.tapStepTimers.left > 0) {
+      this.tapStepTimers.left -= dt;
+      pulseLeft = true;
+    }
+    if (this.tapStepTimers.right > 0) {
+      this.tapStepTimers.right -= dt;
+      pulseRight = true;
+    }
+
+    // Aggregate touch directions from all active pointers + tap pulses
+    let tUp = pulseUp;
+    let tDown = pulseDown;
+    let tLeft = pulseLeft;
+    let tRight = pulseRight;
+
+    for (const dir of this.directionPointers.values()) {
+      if (dir.up) tUp = true;
+      if (dir.down) tDown = true;
+      if (dir.left) tLeft = true;
+      if (dir.right) tRight = true;
+    }
+
+    this.touchDirection = { up: tUp, down: tDown, left: tLeft, right: tRight };
+
+    // Movement calculation combining Keyboard + Touch Arrow Buttons
+    if (this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp') || tUp) y -= 1;
+    if (this.keysDown.has('KeyS') || this.keysDown.has('ArrowDown') || tDown) y += 1;
+    if (this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft') || tLeft) x -= 1;
+    if (this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight') || tRight) x += 1;
+
+    // Normalize diagonal movement
     if (x !== 0 && y !== 0) {
       const len = Math.sqrt(x * x + y * y);
       x /= len;
       y /= len;
-    }
-
-    // Touch joystick takes priority if active
-    if (this.joystickActive) {
-      const dx = this.joystickCurrent.x - this.joystickStart.x;
-      const dy = this.joystickCurrent.y - this.joystickStart.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist > 5) {
-        const clampedDist = Math.min(dist, this.maxJoystickRadius);
-        x = (dx / dist) * (clampedDist / this.maxJoystickRadius);
-        y = (dy / dist) * (clampedDist / this.maxJoystickRadius);
-      }
     }
 
     this.state.moveX = x;
@@ -110,39 +145,62 @@ export class InputManager {
     return this.state;
   }
 
-  // Virtual Joystick touch handlers
-  public touchStartJoystick(x: number, y: number): void {
-    this.joystickActive = true;
-    this.joystickStart = { x, y };
-    this.joystickCurrent = { x, y };
+  // Directional Arrow Buttons / D-Pad touch handlers
+  public pressDirectionButton(dir: keyof DirectionState, pointerId: number): void {
+    const dirState: DirectionState = { up: false, down: false, left: false, right: false };
+    dirState[dir] = true;
+    this.directionPointers.set(pointerId, dirState);
+    // Instant step pulse of 0.16s (~28px step) on every click/tap
+    this.tapStepTimers[dir] = 0.16;
+    this.haptic(10);
   }
 
-  public touchMoveJoystick(x: number, y: number): void {
-    if (this.joystickActive) {
-      this.joystickCurrent = { x, y };
-    }
+  public releaseDirectionButton(pointerId: number): void {
+    this.directionPointers.delete(pointerId);
   }
 
-  public touchEndJoystick(): void {
-    this.joystickActive = false;
-    this.joystickStart = { x: 0, y: 0 };
-    this.joystickCurrent = { x: 0, y: 0 };
+  public setDirectionPointer(
+    pointerId: number,
+    up: boolean,
+    down: boolean,
+    left: boolean,
+    right: boolean
+  ): void {
+    this.directionPointers.set(pointerId, { up, down, left, right });
+    this.haptic(10);
+  }
+
+  public releaseDirectionPointer(pointerId: number): void {
+    this.directionPointers.delete(pointerId);
+  }
+
+  public isDirectionPressed(dir: keyof DirectionState): boolean {
+    return this.touchDirection[dir] || false;
   }
 
   public triggerAction(action: keyof InputState): void {
     (this.state as any)[action] = true;
+    this.pressedActions.add(action);
+    this.haptic(15);
+
     setTimeout(() => {
       (this.state as any)[action] = false;
-    }, 100);
+      this.pressedActions.delete(action);
+    }, 120);
   }
 
-  public getJoystickVisual(): { active: boolean; startX: number; startY: number; currX: number; currY: number } {
-    return {
-      active: this.joystickActive,
-      startX: this.joystickStart.x,
-      startY: this.joystickStart.y,
-      currX: this.joystickCurrent.x,
-      currY: this.joystickCurrent.y
-    };
+  public isActionPressed(action: string): boolean {
+    return this.pressedActions.has(action);
+  }
+
+  public haptic(duration = 15): void {
+    try {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(duration);
+      }
+    } catch {
+      // Ignored if vibration not supported
+    }
   }
 }
+

@@ -175,8 +175,17 @@ export class MapModal {
     const modalX = width / 2 - modalW / 2;
     const modalY = height / 2 - modalH / 2;
 
-    // Check Replay Intro Button
+    // Check Replay Intro / Main Menu Button
     if (clickX >= modalX + 14 && clickX <= modalX + 119 && clickY >= modalY + 12 && clickY <= modalY + 38) {
+      if (dungeonMap.activeRoom.type !== 'hub') {
+        const isCurrentRoomCleared = dungeonMap.activeRoom.isCleared || (SaveManager.getData().roomStars[dungeonMap.activeRoom.id] || 0) > 0;
+        if (!isCurrentRoomCleared) {
+          SoundFX.playError();
+          dungeonMap.activeRoom.setFeedback('🔒 Locked! Complete all missions in this level to return to Main Menu / Hub!', false, 3.5);
+          onClose();
+          return true;
+        }
+      }
       onClose();
       if (onReplayIntro) onReplayIntro();
       return true;
@@ -214,6 +223,16 @@ export class MapModal {
     const saveData = SaveManager.getData();
     for (const [roomId, pos] of Object.entries(nodeCoords)) {
       if (Math.hypot(clickX - pos.x, clickY - pos.y) <= 26) {
+        if (roomId === 'hub' && dungeonMap.activeRoom.type !== 'hub') {
+          const isCurrentRoomCleared = dungeonMap.activeRoom.isCleared || (saveData.roomStars[dungeonMap.activeRoom.id] || 0) > 0;
+          if (!isCurrentRoomCleared) {
+            SoundFX.playError();
+            dungeonMap.activeRoom.setFeedback('🔒 Locked! Complete all missions in this level to return to Main Menu / Hub!', false, 3.5);
+            onClose();
+            return true;
+          }
+        }
+
         if (saveData.unlockedRooms.includes(roomId)) {
           dungeonMap.switchRoom(roomId);
           onClose();

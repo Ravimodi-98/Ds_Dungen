@@ -560,7 +560,7 @@ export class IntroAnimation {
     // Footer Feature Badges
     ctx.font = '11px sans-serif';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText('🎮 WASD/Joystick Movement  •  [P][O][K] DS Operations  •  [E] Interact', centerX, height - 35);
+    ctx.fillText('🎮 WASD / Arrow Buttons  •  [P][O][K] DS Operations  •  [E] Interact', centerX, height - 35);
     ctx.fillText('✦ 5 Chambers  ✦ Interactive Tree/Graph Visualizers  ✦ Boss Matrix', centerX, height - 18);
 
     ctx.restore();
