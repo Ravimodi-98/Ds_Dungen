@@ -211,6 +211,23 @@ export class DungeonMap {
     const target = this.rooms.get(id);
     if (target) {
       this.activeRoom = target;
+
+      // When entering any chamber level, ensure the Return to Hub portal is locked until cleared
+      if (id !== 'hub') {
+        target.isCleared = false;
+        target.currentMissionIndex = 0;
+        target.missions.forEach(m => (m.completed = false));
+
+        target.portals.forEach(p => {
+          if (p.targetRoomId === 'hub') {
+            p.isLocked = true;
+            p.label = '🔒 RETURN TO HUB [LOCKED]';
+            p.isPlayingUnlockAnim = false;
+            p.unlockAnimTimer = 0;
+          }
+        });
+      }
+
       return target;
     }
     return null;
