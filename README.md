@@ -42,9 +42,18 @@ Each chamber features live, animated visual representations of fundamental compu
 ## ✨ Key Features
 
 - **⚡ Live Data Structure Visualizer:** See elements push, pop, enqueue, branch, and traverse in real-time with fluid animations and glow effects.
+- **🤖 BYTE — AI DS Companion Log:**
+  - **Movable & Resizable:** Drag the header to place anywhere on screen; grab the bottom-right touch handle (`⤡`) to resize width & height to your preference.
+  - **Fresh Level Briefings:** Automatically starts with a clean, dedicated briefing log whenever you enter any chamber.
+  - **Structured Question & Output Breakdown:** Displays the **❓ Question Asked**, **📤 Real-time Output & State Produced**, **💡 CS Concept Theory**, and **💰 Rewards Earned**.
+  - **Collapsible & Persistent:** Minimize (`−` / `+`) with unread badges, reset (`🔄`), and remembers custom position/size across rooms via `localStorage`.
+- **🔢 Custom Value Insertion System:**
+  - Press **`[C]`** or tap **`[C] CUSTOM`** at any altar to insert custom numbers of your choice into Binary Search Tree, Stack, Queue, or Linked List.
+  - Features an on-screen **Mobile Numpad**, incremental steppers, and quick preset chips (`10`, `25`, `42`, `50`, `75`, `99`).
+- **🌳 Step-by-Step Dynamic BST:** Level 4 starts completely empty (`[ EMPTY BST ]`) and dynamically renders the balanced tree node-by-node as values are inserted.
 - **🔒 Dynamic Level-Gated Return Portals:** Return-to-Hub portals lock upon entering each level and unlock with a dramatic multi-phase animation (celestial light pillar, shockwaves, and fanfare) upon finishing all chamber missions.
 - **📱 Dual Responsive Controls:**
-  - **Mobile Touch Controls:** Discrete on-screen D-Pad arrow buttons with generous tap hitboxes + context-sensitive action buttons.
+  - **Mobile Touch Controls:** Discrete on-screen D-Pad arrow buttons with generous tap hitboxes + 5 dedicated context-sensitive action buttons (`[P]`, `[C]`, `[O]`, `[K]`, `[J]`, `[E]`).
   - **Desktop Keyboard Controls:** Full WASD / Arrow key movement and single-key shortcuts.
 - **🔊 Zero-Dependency Web Audio Synthesizer:** Procedurally generated sound effects for footsteps, altars, portal hums, coin rewards, and victory fanfares.
 - **🗺️ Interactive Dungeon Map:** In-game fast travel map modal with room completion stars and chamber previews.
@@ -58,16 +67,18 @@ Each chamber features live, animated visual representations of fundamental compu
 ### Keyboard Controls
 - **Movement:** `W` `A` `S` `D` or `Arrow Keys`
 - **Interact / Enter Portal:** `E` or `Space` or `Enter`
-- **Chamber Action 1 (Push / Enqueue / Insert Head):** `P`
-- **Chamber Action 2 (Pop / Dequeue / Insert Tail):** `O`
-- **Chamber Action 3 (Peek / Inspect Front / Search):** `K`
-- **Chamber Action 4 (Delete / BFS / Custom):** `J` or `L`
+- **Chamber Action 1 (Push / Enqueue / Insert Head / BST Insert):** `P`
+- **Custom Value Insertion (Insert Any Value):** `C`
+- **Chamber Action 2 (Pop / Dequeue / Insert Tail / BST Search / DFS):** `O`
+- **Chamber Action 3 (Peek / Front / Linked Search / BST Sorted / Graph Path):** `K`
+- **Chamber Action 4 (Delete Head / Graph BFS / Final Trial BFS):** `J`
 - **Toggle Dungeon Map:** `M`
 - **Toggle Fullscreen:** `F`
 
-### Touch / Mouse Controls
+### Touch / Mobile Controls
 - **D-Pad:** Tap the directional arrows (`▲`, `▼`, `◀`, `▶`) on the bottom-left corner.
-- **Action Buttons:** Tap the glowing action buttons on the bottom-right corner.
+- **Action Buttons:** Tap the glowing action buttons on the bottom-right corner (`[P]`, `[C] CUSTOM`, `[O]`, `[K]`, `[J] BFS`, `[E] ACT`).
+- **ChatBot Companion:** Drag the top header to move; drag the bottom-right corner `⤡` to resize.
 - **World Interaction:** Direct tap/click on portals, altars, and treasure chests.
 
 ---
@@ -90,7 +101,7 @@ ds/
 │   ├── missions/       # MissionGenerator, MissionTypes
 │   ├── storage/        # SaveManager (LocalStorage persistence)
 │   ├── systems/        # SoundFX (Web Audio Synthesizer), EventBus
-│   ├── ui/             # DSVisualizer, HUD, MapModal, IntroAnimation, VictoryAnimation, TouchControls
+│   ├── ui/             # DSVisualizer, HUD, ChatBotGuide, CustomValueDialog, MapModal, IntroAnimation, VictoryAnimation, TouchControls
 │   └── main.ts         # Application entry point
 ├── tests/              # Vitest test suite for data structures
 ├── index.html          # Canvas root & responsive viewport configuration
