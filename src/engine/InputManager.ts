@@ -66,7 +66,7 @@ export class InputManager {
       if (e.code === 'KeyM') this.state.toggleMap = true;
       if (e.code === 'Escape') this.state.pause = true;
       if (e.code === 'KeyJ') this.state.actionCustom1 = true;
-      if (e.code === 'KeyL') this.state.actionCustom2 = true;
+      if (e.code === 'KeyL' || e.code === 'KeyC') this.state.actionCustom2 = true;
     });
 
     window.addEventListener('keyup', (e) => {
@@ -78,7 +78,7 @@ export class InputManager {
       if (e.code === 'KeyM') this.state.toggleMap = false;
       if (e.code === 'Escape') this.state.pause = false;
       if (e.code === 'KeyJ') this.state.actionCustom1 = false;
-      if (e.code === 'KeyL') this.state.actionCustom2 = false;
+      if (e.code === 'KeyL' || e.code === 'KeyC') this.state.actionCustom2 = false;
     });
   }
 

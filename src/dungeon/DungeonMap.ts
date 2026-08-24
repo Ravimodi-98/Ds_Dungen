@@ -43,10 +43,8 @@ export class DungeonMap {
     this.linkedListInstance.insertTail(28);
     this.linkedListInstance.insertTail(42);
 
-    this.bstInstance.insert(50, 'Root Stone');
-    this.bstInstance.insert(25, 'Left Branch');
-    this.bstInstance.insert(75, 'Right Branch');
-    this.bstInstance.insert(77, 'Master Key 77');
+    // BST starts completely empty — nodes will only be inserted by the player per mission
+    this.bstInstance.clear();
 
     this.graphInstance.addVertex('A', 'Nexus A');
     this.graphInstance.addVertex('B', 'Portal B');
@@ -217,6 +215,10 @@ export class DungeonMap {
         target.isCleared = false;
         target.currentMissionIndex = 0;
         target.missions.forEach(m => (m.completed = false));
+
+        if (id === 'bst') {
+          this.bstInstance.clear();
+        }
 
         target.portals.forEach(p => {
           if (p.targetRoomId === 'hub') {

@@ -30,7 +30,6 @@ export class MissionGenerator {
 
     for (let i = 0; i < count; i++) {
       const val = values[Math.floor(Math.random() * values.length)];
-      // If stack empty, must push
       if (virtualStackSize === 0) {
         missions.push({
           id: `stack_m_${i}_${Date.now()}`,
@@ -40,6 +39,7 @@ export class MissionGenerator {
           operation: 'PUSH',
           expectedValue: val,
           hint: 'Approach the PUSH crystal or press [P] / tap PUSH button.',
+          explanation: `You pushed ${val} onto the Stack! In LIFO (Last In, First Out), new elements are placed on top. If a POP is called next, ${val} will be the first item removed.`,
           xpReward: 30,
           coinReward: 20,
           gemReward: 1,
@@ -49,7 +49,6 @@ export class MissionGenerator {
       } else {
         const choice = Math.random();
         if (choice < 0.45) {
-          // Push
           missions.push({
             id: `stack_m_${i}_${Date.now()}`,
             roomType: 'stack',
@@ -58,6 +57,7 @@ export class MissionGenerator {
             operation: 'PUSH',
             expectedValue: val,
             hint: 'A new element sits on the very top of the stack.',
+            explanation: `You pushed ${val} onto the Stack! It now sits at the top of the stack and is the first element accessible for peek or pop.`,
             xpReward: 30,
             coinReward: 20,
             gemReward: 1,
@@ -65,7 +65,6 @@ export class MissionGenerator {
           });
           virtualStackSize++;
         } else if (choice < 0.75 && virtualStackSize > 0) {
-          // Pop
           missions.push({
             id: `stack_m_${i}_${Date.now()}`,
             roomType: 'stack',
@@ -73,6 +72,7 @@ export class MissionGenerator {
             instruction: `POP the top element off the Stack.`,
             operation: 'POP',
             hint: 'POP removes the most recently pushed element.',
+            explanation: `You popped the top element off the Stack! In LIFO order, the most recently added item is always removed first, uncovering the element beneath it.`,
             xpReward: 35,
             coinReward: 25,
             gemReward: 2,
@@ -80,7 +80,6 @@ export class MissionGenerator {
           });
           virtualStackSize--;
         } else {
-          // Peek
           missions.push({
             id: `stack_m_${i}_${Date.now()}`,
             roomType: 'stack',
@@ -88,6 +87,7 @@ export class MissionGenerator {
             instruction: `PEEK at the top value without removing it.`,
             operation: 'PEEK',
             hint: 'PEEK inspects the top element leaving the stack intact.',
+            explanation: `You peeked at the top of the Stack! PEEK inspects the top item in O(1) time without modifying or removing it.`,
             xpReward: 25,
             coinReward: 15,
             gemReward: 1,
@@ -115,6 +115,7 @@ export class MissionGenerator {
           operation: 'ENQUEUE',
           expectedValue: val,
           hint: 'ENQUEUE adds elements to the REAR of the line.',
+          explanation: `You enqueued ${val} into the rear of the Queue! In FIFO (First In, First Out), incoming elements wait in line to be serviced in exact order of arrival.`,
           xpReward: 30,
           coinReward: 20,
           gemReward: 1,
@@ -132,6 +133,7 @@ export class MissionGenerator {
             operation: 'ENQUEUE',
             expectedValue: val,
             hint: 'Elements wait their turn in FIFO order.',
+            explanation: `You added ${val} to the queue's REAR! It will wait its turn behind all items enqueued prior to it.`,
             xpReward: 30,
             coinReward: 20,
             gemReward: 1,
@@ -146,6 +148,7 @@ export class MissionGenerator {
             instruction: `DEQUEUE the front element from the Queue.`,
             operation: 'DEQUEUE',
             hint: 'DEQUEUE removes the first element that arrived.',
+            explanation: `You dequeued the front item from the Queue! In FIFO order, the item that arrived earliest is always serviced and removed first.`,
             xpReward: 35,
             coinReward: 25,
             gemReward: 2,
@@ -160,6 +163,7 @@ export class MissionGenerator {
             instruction: `Inspect FRONT of the Queue.`,
             operation: 'FRONT',
             hint: 'FRONT reveals the next item to be serviced.',
+            explanation: `You inspected FRONT! It reveals the next item in line to be dequeued without altering the queue.`,
             xpReward: 25,
             coinReward: 15,
             gemReward: 1,
@@ -183,6 +187,7 @@ export class MissionGenerator {
       operation: 'LL_INSERT_HEAD',
       expectedValue: values[0],
       hint: 'The new node becomes the starting pointer.',
+      explanation: `You inserted ${values[0]} at the HEAD! The head pointer was updated to point to this new node, making it the starting element in O(1) time.`,
       xpReward: 35,
       coinReward: 25,
       gemReward: 1,
@@ -197,6 +202,7 @@ export class MissionGenerator {
       operation: 'LL_INSERT_TAIL',
       expectedValue: values[1],
       hint: 'Appends to the end of the node chain.',
+      explanation: `You inserted ${values[1]} at the TAIL! The last node's 'next' pointer was linked to this new node, extending the chain.`,
       xpReward: 35,
       coinReward: 25,
       gemReward: 1,
@@ -211,6 +217,7 @@ export class MissionGenerator {
       operation: 'LL_SEARCH',
       expectedValue: values[0],
       hint: 'Traverses nodes sequentially from head to find match.',
+      explanation: `You searched for node ${values[0]}! The pointer traversed sequentially from HEAD node-by-node until finding the target.`,
       xpReward: 40,
       coinReward: 30,
       gemReward: 2,
@@ -224,6 +231,7 @@ export class MissionGenerator {
       instruction: `DELETE the HEAD node to repair the chain.`,
       operation: 'LL_DELETE_HEAD',
       hint: 'Updates head pointer to next node.',
+      explanation: `You deleted the HEAD node! The list head pointer moved forward to the next node in O(1) time.`,
       xpReward: 40,
       coinReward: 30,
       gemReward: 2,
@@ -234,7 +242,6 @@ export class MissionGenerator {
   }
 
   private static generateBSTMissions(count: number): Mission[] {
-    const keys = [50, 25, 75, 15, 35, 65, 85];
     const missions: Mission[] = [
       {
         id: `bst_m_0_${Date.now()}`,
@@ -244,6 +251,7 @@ export class MissionGenerator {
         operation: 'BST_INSERT',
         expectedValue: 50,
         hint: 'Root of the BST sets the central balance.',
+        explanation: 'You inserted Root 50 into the BST! The root establishes the central pivot for the entire binary search tree hierarchy.',
         xpReward: 40,
         coinReward: 30,
         gemReward: 2,
@@ -257,6 +265,7 @@ export class MissionGenerator {
         operation: 'BST_INSERT',
         expectedValue: 25,
         hint: 'Values less than the parent go to the LEFT subtree.',
+        explanation: 'You inserted key 25! Since 25 < 50, BST rules placed it in the LEFT subtree, preserving sorted search structure.',
         xpReward: 40,
         coinReward: 30,
         gemReward: 2,
@@ -270,6 +279,7 @@ export class MissionGenerator {
         operation: 'BST_INSERT',
         expectedValue: 75,
         hint: 'Values greater than the parent go to the RIGHT subtree.',
+        explanation: 'You inserted key 75! Since 75 > 50, BST rules placed it in the RIGHT subtree.',
         xpReward: 40,
         coinReward: 30,
         gemReward: 2,
@@ -283,6 +293,7 @@ export class MissionGenerator {
         operation: 'BST_SEARCH',
         expectedValue: 25,
         hint: 'Follow path from root 50 -> left to 25.',
+        explanation: 'You searched for key 25! The binary search path traversed root(50) -> left(25), cutting the search space in half at each step in O(log n) time.',
         xpReward: 45,
         coinReward: 35,
         gemReward: 2,
@@ -295,6 +306,7 @@ export class MissionGenerator {
         instruction: 'Execute IN-ORDER Traversal (Left -> Root -> Right).',
         operation: 'BST_INORDER',
         hint: 'In-order traversal produces sorted ascending order!',
+        explanation: 'You executed an In-Order traversal (Left -> Root -> Right)! This recursive visit outputs all tree keys in perfectly sorted ascending order.',
         xpReward: 50,
         coinReward: 40,
         gemReward: 3,
@@ -314,6 +326,7 @@ export class MissionGenerator {
         operation: 'GRAPH_BFS',
         fromNode: 'A',
         hint: 'BFS explores neighbor-by-neighbor in expanding waves using a Queue.',
+        explanation: 'You executed Breadth-First Search from vertex [A]! BFS uses a Queue to explore all direct neighbors level-by-level in expanding wave ripples.',
         xpReward: 50,
         coinReward: 40,
         gemReward: 3,
@@ -327,6 +340,7 @@ export class MissionGenerator {
         operation: 'GRAPH_DFS',
         fromNode: 'A',
         hint: 'DFS dives deep along each branch using a Stack/Recursion.',
+        explanation: 'You executed Depth-First Search from vertex [A]! DFS uses a Stack/Recursion to plunge as deep as possible down each path before backtracking.',
         xpReward: 50,
         coinReward: 40,
         gemReward: 3,
@@ -341,6 +355,7 @@ export class MissionGenerator {
         fromNode: 'A',
         toNode: 'D',
         hint: 'Find the minimum distance path across graph edges.',
+        explanation: 'You calculated the Shortest Path from [A] to [D]! Graph algorithms evaluate edge connections to determine the minimum travel distance.',
         xpReward: 60,
         coinReward: 50,
         gemReward: 4,
@@ -360,6 +375,7 @@ export class MissionGenerator {
         operation: 'PUSH',
         expectedValue: 99,
         hint: 'Push the core containment crystal.',
+        explanation: 'You pushed 99 onto the Core Stack! LIFO overcharge placed the containment crystal at the top of the stack, stabilizing resonance.',
         xpReward: 100,
         coinReward: 100,
         gemReward: 5,
@@ -372,6 +388,7 @@ export class MissionGenerator {
         instruction: 'DEQUEUE corrupt memory token from the Core Queue.',
         operation: 'DEQUEUE',
         hint: 'Discharge the first corrupted packet.',
+        explanation: 'You dequeued the corrupt packet! FIFO order safely discharged the earliest corrupted memory block from the front of the queue.',
         xpReward: 120,
         coinReward: 120,
         gemReward: 5,
@@ -385,6 +402,7 @@ export class MissionGenerator {
         operation: 'BST_SEARCH',
         expectedValue: 77,
         hint: 'Follow the binary search tree path to locate master key.',
+        explanation: 'You located Master Key 77 in the BST! Binary search tree path comparison located the master key in O(log n) time.',
         xpReward: 150,
         coinReward: 150,
         gemReward: 10,
@@ -398,6 +416,7 @@ export class MissionGenerator {
         operation: 'GRAPH_BFS',
         fromNode: 'NEXUS',
         hint: 'Broadcast escape waves across all connected portal nodes.',
+        explanation: 'You broadcasted BFS from [NEXUS]! Network wave ripples mapped all escape coordinates and unlocked the final Dungeon Exit!',
         xpReward: 250,
         coinReward: 300,
         gemReward: 20,

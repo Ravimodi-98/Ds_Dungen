@@ -91,7 +91,7 @@ export class HUD {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(SoundFX.isMuted() ? '🔇 MUTED' : '🔊 SFX', width - 45, 30);
 
-    // 6. Mission Card / Objective Box (Top-Left under top bar to avoid D-Pad collision)
+    // 6. Mission Card / Objective Box (Rendered for all active rounds)
     const mission = activeRoom.getCurrentMission();
     if (mission && activeRoom.type !== 'hub') {
       const panelW = Math.min(380, width - 32);
@@ -100,7 +100,7 @@ export class HUD {
       const panelY = 58;
 
       ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      ctx.strokeStyle = '#ffd700';
+      ctx.strokeStyle = activeRoom.themeColor;
       ctx.lineWidth = 1.5;
       ctx.fillRect(panelX, panelY, panelW, panelH);
       ctx.strokeRect(panelX, panelY, panelW, panelH);
@@ -129,7 +129,7 @@ export class HUD {
     // 7. Feedback Notification Banner (Top Center)
     if (activeRoom.feedbackTimer > 0 && activeRoom.feedbackMessage) {
       const bannerW = Math.min(width - 32, 460);
-      const bannerH = 38;
+      const bannerH = 36;
       const bannerX = width / 2 - bannerW / 2;
       const bannerY = mission && activeRoom.type !== 'hub' ? 134 : 60;
 
@@ -145,7 +145,7 @@ export class HUD {
       ctx.font = 'bold 12px sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
-      ctx.fillText(activeRoom.feedbackMessage, width / 2, bannerY + 24);
+      ctx.fillText(activeRoom.feedbackMessage, width / 2, bannerY + 23);
     }
 
     ctx.restore();

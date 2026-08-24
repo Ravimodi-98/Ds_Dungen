@@ -11,6 +11,8 @@ import { TouchControls } from '../ui/TouchControls';
 import { MapModal } from '../ui/MapModal';
 import { IntroAnimation } from '../ui/IntroAnimation';
 import { VictoryAnimation } from '../ui/VictoryAnimation';
+import { ChatBotGuide } from '../ui/ChatBotGuide';
+import { CustomValueDialog } from '../ui/CustomValueDialog';
 
 export class GameLoop {
   private canvas: HTMLCanvasElement;
@@ -134,14 +136,17 @@ export class GameLoop {
           this.dungeonMap,
           () => {
             this.isMapOpen = false;
+            ChatBotGuide.getInstance().setRoom(this.dungeonMap.activeRoom);
           },
           () => {
             this.isMapOpen = false;
+            ChatBotGuide.getInstance().hide();
             this.intro.open();
           },
           () => {
             this.isMapOpen = false;
             this.loadPlayerData();
+            ChatBotGuide.getInstance().setRoom(this.dungeonMap.activeRoom);
           }
         );
         return;
@@ -223,6 +228,7 @@ export class GameLoop {
         this.camera.shake(0.3, 8);
         this.particles.emit(this.player.x, this.player.y, 40, '#a855f7', 150);
         this.dungeonMap.activeRoom.setFeedback('⚔️ Welcome, Code Knight! Master the Data Structures to conquer the Dungeon!', true, 4.5);
+        ChatBotGuide.getInstance().setRoom(this.dungeonMap.activeRoom);
       });
       return;
     }
@@ -235,7 +241,7 @@ export class GameLoop {
       input.toggleMap = false;
     }
 
-    if (this.isMapOpen) return;
+    if (this.isMapOpen || CustomValueDialog.getInstance().isActive()) return;
 
     const room = this.dungeonMap.activeRoom;
     room.update(dt);
@@ -273,6 +279,7 @@ export class GameLoop {
             this.player.x = 500;
             this.player.y = 350;
             this.particles.emit(this.player.x, this.player.y, 25, portal.color, 120);
+            ChatBotGuide.getInstance().setRoom(this.dungeonMap.activeRoom);
             input.interact = false;
             return;
           } else {
@@ -337,6 +344,86 @@ export class GameLoop {
     const isInteractingWithAltar = (op: string) => {
       return (nearAltar && nearAltar.operation === op && (input.interact || input.actionPush || input.actionPop || input.actionPeek || input.actionCustom1));
     };
+
+    // ==========================================
+    // CUSTOM VALUE INSERTION ([C] Key / Button)
+    // ==========================================
+    if (input.actionCustom2) {
+      input.actionCustom2 = false;
+
+      if (room.type === 'bst') {
+        CustomValueDialog.getInstance().open({
+          title: '🌳 BST: Insert Custom Key',
+          actionName: 'INSERT TO BST',
+          themeColor: '#eab308',
+          currentValue: mission?.expectedValue || 50,
+          presets: [15, 25, 42, 50, 65, 75, 88, 99],
+          onConfirm: (val) => {
+            this.dungeonMap.bstInstance.insert(val, `Custom Rune ${val}`);
+            SoundFX.playPush();
+            this.particles.emit(500, 250, 25, '#eab308', 120);
+            const inOrderKeys = this.dungeonMap.bstInstance.inorderTraversal().map(n => n.key).join(', ');
+            room.setFeedback(`✓ Inserted [${val}] into BST! In-Order: [ ${inOrderKeys} ]`, true, 4.0);
+            this.validateOperation('BST_INSERT', val, room);
+          }
+        });
+        return;
+      }
+
+      if (room.type === 'stack') {
+        CustomValueDialog.getInstance().open({
+          title: '📚 STACK: Push Custom Value',
+          actionName: 'PUSH TO STACK',
+          themeColor: '#a855f7',
+          currentValue: mission?.expectedValue || 40,
+          presets: [10, 20, 30, 40, 50, 75, 99],
+          onConfirm: (val) => {
+            this.dungeonMap.stackInstance.push(val);
+            SoundFX.playPush();
+            this.particles.emit(500, 300, 25, '#a855f7', 120);
+            room.setFeedback(`✓ PUSHED [${val}] onto Stack! Top is now [${val}].`, true, 4.0);
+            this.validateOperation('PUSH', val, room);
+          }
+        });
+        return;
+      }
+
+      if (room.type === 'queue') {
+        CustomValueDialog.getInstance().open({
+          title: '⚡ QUEUE: Enqueue Custom Value',
+          actionName: 'ENQUEUE TO QUEUE',
+          themeColor: '#06b6d4',
+          currentValue: mission?.expectedValue || 50,
+          presets: [12, 24, 36, 48, 60, 72, 90],
+          onConfirm: (val) => {
+            this.dungeonMap.queueInstance.enqueue(val);
+            SoundFX.playEnqueue();
+            this.particles.emit(500, 280, 25, '#06b6d4', 120);
+            room.setFeedback(`✓ ENQUEUED [${val}] into Queue!`, true, 4.0);
+            this.validateOperation('ENQUEUE', val, room);
+          }
+        });
+        return;
+      }
+
+      if (room.type === 'linkedlist') {
+        CustomValueDialog.getInstance().open({
+          title: '🔗 LINKED LIST: Insert Custom Node',
+          actionName: 'INSERT NODE',
+          themeColor: '#10b981',
+          currentValue: mission?.expectedValue || 30,
+          presets: [10, 25, 42, 55, 70, 85, 99],
+          onConfirm: (val) => {
+            this.dungeonMap.linkedListInstance.insertTail(val);
+            SoundFX.playPush();
+            this.particles.emit(500, 280, 25, '#10b981', 120);
+            room.setFeedback(`✓ Inserted node [${val}] into Linked List!`, true, 4.0);
+            this.validateOperation('LL_INSERT_TAIL', val, room);
+          }
+        });
+        return;
+      }
+    }
 
     // ==========================================
     // STACK CHAMBER OPERATIONS
@@ -537,34 +624,143 @@ export class GameLoop {
         if (res) {
           SoundFX.playSuccess();
           room.setFeedback(`Shortest Path [${from}] to [${to}]: ${res.path.join(' → ')} (Dist: ${res.distance})`, true);
-          this.validateOperation('GRAPH_SHORTEST_PATH', null, room);
+          this.validateOperation('GRAPH_SHORTEST_PATH', from, room, to);
         }
       }
     }
   }
 
-  private validateOperation(op: string, val: any, room: any): void {
+  private getOperationOutputString(op: string, val: any, extraVal?: any): string {
+    switch (op) {
+      case 'PUSH': {
+        const arr = this.dungeonMap.stackInstance.toArray();
+        return `PUSH(${val}) → Stack: [${arr.join(', ')}] (Top: ${val}, Size: ${arr.length})`;
+      }
+      case 'POP': {
+        const arr = this.dungeonMap.stackInstance.toArray();
+        const top = this.dungeonMap.stackInstance.peek();
+        return `POP() → Removed [${val}], New Top: [${top !== null ? top : 'Empty'}], Remaining: [${arr.join(', ')}]`;
+      }
+      case 'PEEK': {
+        return `PEEK() → Top element inspected is [${val}] (Stack state unchanged)`;
+      }
+      case 'ENQUEUE': {
+        const arr = this.dungeonMap.queueInstance.toArray();
+        return `ENQUEUE(${val}) → Queue: [${arr.join(' → ')}] (Rear: ${val}, Size: ${arr.length})`;
+      }
+      case 'DEQUEUE': {
+        const arr = this.dungeonMap.queueInstance.toArray();
+        const front = this.dungeonMap.queueInstance.front();
+        return `DEQUEUE() → Removed [${val}], New Front: [${front !== null ? front : 'Empty'}], Remaining: [${arr.join(' → ')}]`;
+      }
+      case 'FRONT': {
+        return `FRONT() → Front element inspected is [${val}] (Queue state unchanged)`;
+      }
+      case 'LL_INSERT_HEAD': {
+        const arr = this.dungeonMap.linkedListInstance.traverse();
+        return `INSERT_HEAD(${val}) → Chain: [${arr.join(' → ')}] (Head: ${val})`;
+      }
+      case 'LL_INSERT_TAIL': {
+        const arr = this.dungeonMap.linkedListInstance.traverse();
+        return `INSERT_TAIL(${val}) → Chain: [${arr.join(' → ')}] (Tail: ${val})`;
+      }
+      case 'LL_SEARCH': {
+        const idx = this.dungeonMap.linkedListInstance.search(val);
+        return `SEARCH(${val}) → Found node [${val}] at Index ${idx} from Head`;
+      }
+      case 'LL_DELETE_HEAD': {
+        const arr = this.dungeonMap.linkedListInstance.traverse();
+        return `DELETE_HEAD() → Removed [${val}], New Head: [${arr[0] ?? 'Empty'}], Chain: [${arr.join(' → ')}]`;
+      }
+      case 'BST_INSERT': {
+        const arr = this.dungeonMap.bstInstance.inorderTraversal().map(n => n.key);
+        return `INSERT(${val}) → BST In-Order (Sorted): [${arr.join(', ')}]`;
+      }
+      case 'BST_SEARCH': {
+        const res = this.dungeonMap.bstInstance.search(val);
+        return `SEARCH(${val}) → Key ${val} Located! Search Path: [${res.path.join(' → ')}]`;
+      }
+      case 'BST_INORDER': {
+        const arr = this.dungeonMap.bstInstance.inorderTraversal().map(n => n.key);
+        return `IN-ORDER Traversal → [${arr.join(', ')}] (Ascending Sorted Order)`;
+      }
+      case 'GRAPH_BFS': {
+        const start = val || 'A';
+        const order = this.dungeonMap.graphInstance.bfs(start);
+        return `BFS from [${start}] → Expanding Wave: [${order.join(' → ')}]`;
+      }
+      case 'GRAPH_DFS': {
+        const start = val || 'A';
+        const order = this.dungeonMap.graphInstance.dfs(start);
+        return `DFS from [${start}] → Deep Dive: [${order.join(' → ')}]`;
+      }
+      case 'GRAPH_SHORTEST_PATH': {
+        const from = val || 'A';
+        const to = extraVal || 'D';
+        const res = this.dungeonMap.graphInstance.shortestPath(from, to);
+        return `Shortest Path [${from} → ${to}] → [${res?.path.join(' → ') ?? 'None'}] (Total Distance: ${res?.distance ?? 0})`;
+      }
+      default:
+        return `Executed ${op}${val !== undefined ? ` with value [${val}]` : ''}`;
+    }
+  }
+
+  public validateOperation(op: string, val: any, room: any, extraVal?: any): boolean {
     const current = room.getCurrentMission();
-    if (!current) return;
+    if (!current) return false;
 
     if (current.operation === op) {
       if (current.expectedValue !== undefined && val !== undefined && current.expectedValue !== val) {
-        return; // value mismatch
+        return false; // value mismatch
+      }
+      if (current.fromNode !== undefined && val !== undefined && String(current.fromNode).toUpperCase() !== String(val).toUpperCase()) {
+        return false; // fromNode mismatch
+      }
+      if (current.toNode !== undefined && extraVal !== undefined && String(current.toNode).toUpperCase() !== String(extraVal).toUpperCase()) {
+        return false; // toNode mismatch
       }
 
       current.completed = true;
       SoundFX.playSuccess();
       SoundFX.playCoin();
-      this.particles.emit(this.player.x, this.player.y, 30, '#10b981', 140);
+      this.particles.emit(this.player.x, this.player.y, 35, '#10b981', 150);
       SaveManager.addReward(current.xpReward, current.coinReward, current.gemReward);
       this.loadPlayerData();
 
-      room.setFeedback(`✓ MISSION COMPLETE: ${current.title} (+${current.xpReward} XP, +${current.coinReward}🪙)`, true);
+      const solvedTitle = current.title;
+      const solvedQuestion = current.instruction;
+      const solvedXp = current.xpReward;
+      const solvedCoins = current.coinReward;
+      const solvedGems = current.gemReward;
+      const explanation = current.explanation || `You executed ${current.operation} and completed ${current.title}!`;
+      const outputResult = this.getOperationOutputString(op, val, extraVal);
+      const nextMission = room.missions[room.currentMissionIndex + 1];
+
+      room.setFeedback(`✓ QUEST COMPLETE: ${solvedTitle} (+${solvedXp} XP, +${solvedCoins}🪙)`, true);
 
       room.currentMissionIndex++;
 
+      const isAllCleared = room.currentMissionIndex >= room.missions.length;
+
+      // Show ChatBot Assistant dialog entry with Question, User Output, and Concept Explanation
+      ChatBotGuide.getInstance().showMessage({
+        title: solvedTitle,
+        question: solvedQuestion,
+        output: outputResult,
+        actionDone: `Operation ${current.operation} executed`,
+        explanation: explanation,
+        rewards: {
+          xp: solvedXp,
+          coins: solvedCoins,
+          gems: solvedGems
+        },
+        nextTask: nextMission ? nextMission.instruction : 'Chamber Completed! Step into the Return Portal to unlock the next level.',
+        isLevelClear: isAllCleared,
+        themeColor: room.themeColor
+      });
+
       // Check if all room missions cleared
-      if (room.currentMissionIndex >= room.missions.length) {
+      if (isAllCleared) {
         room.isCleared = true;
         room.stars = 3;
         SaveManager.setRoomStars(room.id, 3);
@@ -611,12 +807,19 @@ export class GameLoop {
           } else {
             room.setFeedback(`👑 VICTORY! All Data Structure Trials Conquered!`, true, 6.0);
             setTimeout(() => {
+              ChatBotGuide.getInstance().hide();
               this.victory.open();
             }, 1200);
           }
         }, 1200);
+
+        return true;
       }
+
+      return true;
     }
+
+    return false;
   }
 
   private render(): void {

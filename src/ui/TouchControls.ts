@@ -11,7 +11,7 @@ export interface ArrowButtonDef {
 }
 
 export interface ActionButtonDef {
-  id: 'actionPush' | 'actionPop' | 'actionPeek' | 'actionCustom1' | 'interact' | 'toggleMap';
+  id: 'actionPush' | 'actionPop' | 'actionPeek' | 'actionCustom1' | 'actionCustom2' | 'interact' | 'toggleMap';
   key: string;
   label: string;
   sub: string;
@@ -51,18 +51,20 @@ export class TouchControls {
     switch (roomType) {
       case 'stack':
         return [
-          { id: 'actionPush', key: 'P', label: 'PUSH', sub: '[P]', color: '#a855f7', x: width - 245, y: btnY, radius: 27 },
-          { id: 'actionPop', key: 'O', label: 'POP', sub: '[O]', color: '#f43f5e', x: width - 180, y: btnY, radius: 27 },
-          { id: 'actionPeek', key: 'K', label: 'PEEK', sub: '[K]', color: '#38bdf8', x: width - 115, y: btnY, radius: 27 },
-          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 27 }
+          { id: 'actionPush', key: 'P', label: 'PUSH', sub: '[P]', color: '#a855f7', x: width - 270, y: btnY, radius: 25 },
+          { id: 'actionCustom2', key: 'C', label: 'CUSTOM', sub: '[C]', color: '#f59e0b', x: width - 215, y: btnY, radius: 25 },
+          { id: 'actionPop', key: 'O', label: 'POP', sub: '[O]', color: '#f43f5e', x: width - 160, y: btnY, radius: 25 },
+          { id: 'actionPeek', key: 'K', label: 'PEEK', sub: '[K]', color: '#38bdf8', x: width - 105, y: btnY, radius: 25 },
+          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 25 }
         ];
 
       case 'queue':
         return [
-          { id: 'actionPush', key: 'P', label: 'ENQUEUE', sub: '[P]', color: '#06b6d4', x: width - 245, y: btnY, radius: 27 },
-          { id: 'actionPop', key: 'O', label: 'DEQUEUE', sub: '[O]', color: '#f43f5e', x: width - 180, y: btnY, radius: 27 },
-          { id: 'actionPeek', key: 'K', label: 'FRONT', sub: '[K]', color: '#38bdf8', x: width - 115, y: btnY, radius: 27 },
-          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 27 }
+          { id: 'actionPush', key: 'P', label: 'ENQUEUE', sub: '[P]', color: '#06b6d4', x: width - 270, y: btnY, radius: 25 },
+          { id: 'actionCustom2', key: 'C', label: 'CUSTOM', sub: '[C]', color: '#f59e0b', x: width - 215, y: btnY, radius: 25 },
+          { id: 'actionPop', key: 'O', label: 'DEQUEUE', sub: '[O]', color: '#f43f5e', x: width - 160, y: btnY, radius: 25 },
+          { id: 'actionPeek', key: 'K', label: 'FRONT', sub: '[K]', color: '#38bdf8', x: width - 105, y: btnY, radius: 25 },
+          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 25 }
         ];
 
       case 'linkedlist':
@@ -76,10 +78,11 @@ export class TouchControls {
 
       case 'bst':
         return [
-          { id: 'actionPush', key: 'P', label: 'INSERT', sub: '[P]', color: '#eab308', x: width - 245, y: btnY, radius: 27 },
-          { id: 'actionPop', key: 'O', label: 'SEARCH', sub: '[O]', color: '#38bdf8', x: width - 180, y: btnY, radius: 27 },
-          { id: 'actionPeek', key: 'K', label: 'SORTED', sub: '[K]', color: '#a855f7', x: width - 115, y: btnY, radius: 27 },
-          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 27 }
+          { id: 'actionPush', key: 'P', label: 'INSERT', sub: '[P]', color: '#eab308', x: width - 270, y: btnY, radius: 25 },
+          { id: 'actionCustom2', key: 'C', label: 'CUSTOM', sub: '[C]', color: '#f59e0b', x: width - 215, y: btnY, radius: 25 },
+          { id: 'actionPop', key: 'O', label: 'SEARCH', sub: '[O]', color: '#38bdf8', x: width - 160, y: btnY, radius: 25 },
+          { id: 'actionPeek', key: 'K', label: 'SORTED', sub: '[K]', color: '#a855f7', x: width - 105, y: btnY, radius: 25 },
+          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 25 }
         ];
 
       case 'graph':
@@ -92,10 +95,11 @@ export class TouchControls {
 
       case 'boss':
         return [
-          { id: 'actionPush', key: 'P', label: 'EXECUTE', sub: '[P]', color: '#e11d48', x: width - 245, y: btnY, radius: 27 },
-          { id: 'actionPop', key: 'O', label: 'DISPEL', sub: '[O]', color: '#a855f7', x: width - 180, y: btnY, radius: 27 },
-          { id: 'actionPeek', key: 'K', label: 'SCAN', sub: '[K]', color: '#38bdf8', x: width - 115, y: btnY, radius: 27 },
-          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 27 }
+          { id: 'actionPush', key: 'P', label: 'PUSH', sub: '[P]', color: '#a855f7', x: width - 270, y: btnY, radius: 25 },
+          { id: 'actionPop', key: 'O', label: 'DEQUEUE', sub: '[O]', color: '#06b6d4', x: width - 215, y: btnY, radius: 25 },
+          { id: 'actionPeek', key: 'K', label: 'BST', sub: '[K]', color: '#eab308', x: width - 160, y: btnY, radius: 25 },
+          { id: 'actionCustom1', key: 'J', label: 'BFS', sub: '[J]', color: '#ec4899', x: width - 105, y: btnY, radius: 25 },
+          { id: 'interact', key: 'E', label: 'ACT', sub: '[E]', color: '#10b981', x: width - 50, y: btnY, radius: 25 }
         ];
 
       case 'hub':

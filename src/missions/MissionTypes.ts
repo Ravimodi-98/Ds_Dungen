@@ -40,6 +40,7 @@ export interface Mission {
   fromNode?: string;
   toNode?: string;
   hint: string;
+  explanation?: string;
   xpReward: number;
   coinReward: number;
   gemReward: number;
